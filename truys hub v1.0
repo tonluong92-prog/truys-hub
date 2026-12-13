@@ -1,0 +1,183 @@
+--========================================
+--             TRUYS HUB V1.0
+--========================================
+
+local success, Rayfield = pcall(function()
+    return loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
+end)
+
+if not success or not Rayfield then
+    warn("Không thể tải thư viện Rayfield!")
+    return
+end
+
+local Window = Rayfield:CreateWindow({
+    Name = "TRUYS HUB V1.0",
+    Icon = 121616199388250,
+
+    LoadingTitle = "TRUYS HUB",
+    LoadingSubtitle = "Dành cho Admin Nghiên Cứu",
+
+    Theme = "Default",
+
+    DisableRayfieldPrompts = false,
+    DisableBuildWarnings = true,
+
+    ConfigurationSaving = {
+        Enabled = true,
+        FolderName = "TruysHub",
+        FileName = "TruysHubV1"
+    },
+
+    KeySystem = false
+})
+
+-- TAB CHÍNH
+local TabChinh = Window:CreateTab("Chính")
+TabChinh:CreateSection("Thông tin")
+TabChinh:CreateParagraph({
+    Title = "TRUYS HUB V1.0",
+    Content = "Phiên bản: 1.0\nMục đích: Nghiên cứu giao diện giống các hub như Maru"
+})
+TabChinh:CreateButton({
+    Name = "Kiểm tra trạng thái",
+    Callback = function()
+        Rayfield:Notify({
+            Title = "Truys Hub",
+            Content = "Giao diện đã được tải thành công!",
+            Duration = 4
+        })
+    end
+})
+
+-- TAB FARM
+local TabFarm = Window:CreateTab("Cày")
+TabFarm:CreateSection("Tự động cày")
+TabFarm:CreateToggle({
+    Name = "Tự động cày quái",
+    CurrentValue = false,
+    Flag = "AutoFarm_Test"
+})
+TabFarm:CreateToggle({
+    Name = "Hút quái",
+    CurrentValue = false,
+    Flag = "MagnetMobs_Test"
+})
+TabFarm:CreateToggle({
+    Name = "Tấn công nhanh",
+    CurrentValue = false,
+    Flag = "FastAttack_Test"
+})
+TabFarm:CreateToggle({
+    Name = "Tự động làm nhiệm vụ",
+    CurrentValue = false,
+    Flag = "AutoQuest_Test"
+})
+TabFarm:CreateToggle({
+    Name = "Tự động tăng thành thạo",
+    CurrentValue = false,
+    Flag = "AutoMastery_Test"
+})
+
+-- TAB TRÁI CÂY
+local TabTraiCay = Window:CreateTab("Trái Cây")
+TabTraiCay:CreateSection("Trái cây")
+TabTraiCay:CreateToggle({
+    Name = "Thông báo trái cây",
+    CurrentValue = false,
+    Flag = "FruitNotifier_Test"
+})
+TabTraiCay:CreateToggle({
+    Name = "Tự động nhặt trái cây",
+    CurrentValue = false,
+    Flag = "FruitSniper_Test"
+})
+TabTraiCay:CreateToggle({
+    Name = "Tự động cất trái cây",
+    CurrentValue = false,
+    Flag = "AutoStoreFruit_Test"
+})
+
+-- TAB RAID & BOSS
+local TabRaid = Window:CreateTab("Raid & Boss")
+TabRaid:CreateSection("Raid")
+TabRaid:CreateToggle({
+    Name = "Tự động đánh raid",
+    CurrentValue = false,
+    Flag = "AutoRaid_Test"
+})
+TabRaid:CreateToggle({
+    Name = "Tự động đánh boss",
+    CurrentValue = false,
+    Flag = "AutoBoss_Test"
+})
+TabRaid:CreateToggle({
+    Name = "Tự động đánh thú biển",
+    CurrentValue = false,
+    Flag = "AutoSeaBeast_Test"
+})
+
+-- TAB ESP & VISUAL
+local TabESP = Window:CreateTab("Xuyên tường")
+TabESP:CreateSection("Hiển thị")
+TabESP:CreateToggle({
+    Name = "Xuyên tường người chơi",
+    CurrentValue = false,
+    Flag = "ESPPlayer_Test"
+})
+TabESP:CreateToggle({
+    Name = "Xuyên tường trái cây",
+    CurrentValue = false,
+    Flag = "ESPFruit_Test"
+})
+TabESP:CreateToggle({
+    Name = "Xuyên tường rương",
+    CurrentValue = false,
+    Flag = "ESPChest_Test"
+})
+
+-- TAB SERVER
+local TabServer = Window:CreateTab("Máy chủ")
+TabServer:CreateSection("Đổi máy chủ")
+TabServer:CreateToggle({
+    Name = "Tự động đổi máy chủ",
+    CurrentValue = false,
+    Flag = "ServerHop_Test"
+})
+
+-- TAB PVP
+local TabPvP = Window:CreateTab("Chiến đấu")
+TabPvP:CreateSection("Đánh nhau")
+TabPvP:CreateToggle({
+    Name = "Bắn thầm",
+    CurrentValue = false,
+    Flag = "SilentAim_Test"
+})
+TabPvP:CreateToggle({
+    Name = "Tăng tầm cận chiến",
+    CurrentValue = false,
+    Flag = "MeleeAura_Test"
+})
+TabPvP:CreateSection("Súng")
+TabPvP:CreateToggle({
+    Name = "M1 súng",
+    CurrentValue = false,
+    Flag = "M1Gun_Test"
+})
+TabPvP:CreateToggle({
+    Name = "Bắn nhanh",
+    CurrentValue = false,
+    Flag = "FastShoot_Test"
+})
+
+-- TAB KHÁC
+local TabKhac = Window:CreateTab("Khác")
+TabKhac:CreateSection("Điều khiển")
+TabKhac:CreateButton({
+    Name = "Đóng giao diện",
+    Callback = function()
+        Rayfield:Destroy()
+    end
+})
+
+print("TRUYS HUB V1.0 ĐÃ TẢI (NGHIÊN CỨU GIAO DIỆN)")
