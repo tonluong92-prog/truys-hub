@@ -1,0 +1,639 @@
+--==================================================
+--                  TRUYS HUB V1.1
+--             Giao diện kiểu Banana Hub
+--==================================================
+
+local Players         = game:GetService("Players")
+local UIS             = game:GetService("UserInputService")
+local TweenService    = game:GetService("TweenService")
+local RunService      = game:GetService("RunService")
+local StatsService    = game:GetService("Stats")
+local TeleportService = game:GetService("TeleportService")
+local VirtualUser     = game:GetService("VirtualUser")
+local Lighting        = game:GetService("Lighting")
+local HttpService     = game:GetService("HttpService")
+
+local Player    = Players.LocalPlayer
+local PlayerGui = Player:WaitForChild("PlayerGui")
+local Camera    = workspace.CurrentCamera
+
+local ICON_ID = "rbxassetid://85967163145401"
+local YOUTUBE = "https://www.youtube.com/@sucothi11"
+
+-- Màu sắc (đổi ACCENT để đổi tông giao diện)
+local ACCENT = Color3.fromRGB(255, 204, 0)
+local BG     = Color3.fromRGB(18, 18, 22)
+local SIDE   = Color3.fromRGB(24, 24, 29)
+local ROW    = Color3.fromRGB(32, 32, 38)
+local WHITE  = Color3.fromRGB(255, 255, 255)
+local GRAY   = Color3.fromRGB(150, 150, 160)
+local GREEN  = Color3.fromRGB(70, 210, 100)
+
+local function GetParent()
+    local ok, ui = pcall(function() return gethui and gethui() end)
+    return (ok and ui) or PlayerGui
+end
+
+for _, p in ipairs({PlayerGui, GetParent()}) do
+    local old = p:FindFirstChild("TRUYS_HUB_V1")
+    if old then old:Destroy() end
+end
+
+local GUI = Instance.new("ScreenGui")
+GUI.Name = "TRUYS_HUB_V1"
+GUI.ResetOnSpawn = false
+GUI.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+GUI.Parent = GetParent()
+
+local function Round(obj, r)
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, r)
+    c.Parent = obj
+    return c
+end
+
+local function Stroke(obj, color, thick)
+    local s = Instance.new("UIStroke")
+    s.Color = color
+    s.Thickness = thick
+    s.Parent = obj
+    return s
+end
+
+local function Tween(obj, props, t)
+    TweenService:Create(obj, TweenInfo.new(t or 0.15, Enum.EasingStyle.Quad), props):Play()
+end
+
+--================ THÔNG BÁO =================
+local NotifyHolder = Instance.new("Frame")
+NotifyHolder.Size = UDim2.new(0, 250, 1, -20)
+NotifyHolder.Position = UDim2.new(1, -260, 0, 10)
+NotifyHolder.BackgroundTransparency = 1
+NotifyHolder.Parent = GUI
+
+local NLayout = Instance.new("UIListLayout")
+NLayout.Padding = UDim.new(0, 6)
+NLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
+NLayout.Parent = NotifyHolder
+
+local function Notify(text, duration)
+    local F = Instance.new("TextLabel")
+    F.Size = UDim2.new(1, 0, 0, 36)
+    F.BackgroundColor3 = SIDE
+    F.Text = text
+    F.TextColor3 = WHITE
+    F.TextSize = 12
+    F.Font = Enum.Font.GothamBold
+    F.TextWrapped = true
+    F.Parent = NotifyHolder
+    Round(F, 8)
+    Stroke(F, ACCENT, 1)
+    task.delay(duration or 3, function()
+        Tween(F, {TextTransparency = 1, BackgroundTransparency = 1}, 0.3)
+        task.wait(0.3)
+        F:Destroy()
+    end)
+end
+
+--================ CỬA SỔ CHÍNH =================
+local FULL = UDim2.fromOffset(580, 360)
+local MINI = UDim2.fromOffset(580, 42)
+
+local Main = Instance.new("Frame")
+Main.Size = FULL
+Main.Position = UDim2.new(0.5, -290, 0.5, -180)
+Main.BackgroundColor3 = BG
+Main.BorderSizePixel = 0
+Main.ClipsDescendants = true
+Main.Parent = GUI
+Round(Main, 10)
+Stroke(Main, ACCENT, 1.5)
+
+-- Thanh tiêu đề
+local Header = Instance.new("Frame")
+Header.Size = UDim2.new(1, 0, 0, 42)
+Header.BackgroundColor3 = SIDE
+Header.BorderSizePixel = 0
+Header.Parent = Main
+
+local Icon = Instance.new("ImageLabel")
+Icon.Size = UDim2.fromOffset(28, 28)
+Icon.Position = UDim2.fromOffset(10, 7)
+Icon.BackgroundTransparency = 1
+Icon.Image = ICON_ID
+Icon.Parent = Header
+Round(Icon, 6)
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(0, 200, 1, 0)
+Title.Position = UDim2.fromOffset(46, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "TRUYS HUB  |  Blox Fruits"
+Title.TextColor3 = ACCENT
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 14
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = Header
+
+local Version = Instance.new("TextLabel")
+Version.Size = UDim2.new(0, 60, 1, 0)
+Version.Position = UDim2.new(1, -210, 0, 0)
+Version.BackgroundTransparency = 1
+Version.Text = "v1.1"
+Version.TextColor3 = GRAY
+Version.Font = Enum.Font.Gotham
+Version.TextSize = 12
+Version.Parent = Header
+
+local function HeaderButton(text, xOffset)
+    local B = Instance.new("TextButton")
+    B.Size = UDim2.fromOffset(28, 26)
+    B.Position = UDim2.new(1, xOffset, 0, 8)
+    B.BackgroundColor3 = ROW
+    B.Text = text
+    B.TextColor3 = WHITE
+    B.TextSize = 16
+    B.Font = Enum.Font.GothamBold
+    B.Parent = Header
+    Round(B, 6)
+    return B
+end
+
+local Close    = HeaderButton("X", -38)
+local Minimize = HeaderButton("-", -72)
+
+-- Thanh bên (tab)
+local Sidebar = Instance.new("Frame")
+Sidebar.Size = UDim2.new(0, 140, 1, -42)
+Sidebar.Position = UDim2.fromOffset(0, 42)
+Sidebar.BackgroundColor3 = SIDE
+Sidebar.BorderSizePixel = 0
+Sidebar.Parent = Main
+
+local SLayout = Instance.new("UIListLayout")
+SLayout.Padding = UDim.new(0, 4)
+SLayout.Parent = Sidebar
+
+local SPad = Instance.new("UIPadding")
+SPad.PaddingTop = UDim.new(0, 8)
+SPad.PaddingLeft = UDim.new(0, 8)
+SPad.PaddingRight = UDim.new(0, 8)
+SPad.Parent = Sidebar
+
+local Pages, TabButtons = {}, {}
+
+local function SelectTab(name)
+    for n, page in pairs(Pages) do
+        local active = (n == name)
+        page.Visible = active
+        local b = TabButtons[n]
+        Tween(b, {BackgroundColor3 = active and ACCENT or SIDE})
+        b.TextColor3 = active and Color3.fromRGB(20, 20, 20) or WHITE
+    end
+end
+
+local function NewTab(name)
+    local Btn = Instance.new("TextButton")
+    Btn.Size = UDim2.new(1, 0, 0, 34)
+    Btn.BackgroundColor3 = SIDE
+    Btn.Text = name
+    Btn.TextColor3 = WHITE
+    Btn.TextSize = 12
+    Btn.Font = Enum.Font.GothamBold
+    Btn.Parent = Sidebar
+    Round(Btn, 7)
+    TabButtons[name] = Btn
+
+    local Page = Instance.new("ScrollingFrame")
+    Page.Size = UDim2.new(1, -160, 1, -58)
+    Page.Position = UDim2.fromOffset(150, 50)
+    Page.BackgroundTransparency = 1
+    Page.BorderSizePixel = 0
+    Page.ScrollBarThickness = 3
+    Page.ScrollBarImageColor3 = ACCENT
+    Page.CanvasSize = UDim2.new()
+    Page.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    Page.Visible = false
+    Page.Parent = Main
+    Pages[name] = Page
+
+    local L = Instance.new("UIListLayout")
+    L.Padding = UDim.new(0, 7)
+    L.SortOrder = Enum.SortOrder.LayoutOrder
+    L.Parent = Page
+
+    Btn.MouseButton1Click:Connect(function() SelectTab(name) end)
+    return Page
+end
+
+--================ THÀNH PHẦN UI =================
+local function Section(page, text)
+    local L = Instance.new("TextLabel")
+    L.Size = UDim2.new(1, -8, 0, 22)
+    L.BackgroundTransparency = 1
+    L.Text = string.upper(text)
+    L.TextColor3 = ACCENT
+    L.TextSize = 11
+    L.Font = Enum.Font.GothamBold
+    L.TextXAlignment = Enum.TextXAlignment.Left
+    L.Parent = page
+end
+
+local function Label(page, text)
+    local L = Instance.new("TextLabel")
+    L.Size = UDim2.new(1, -8, 0, 22)
+    L.BackgroundTransparency = 1
+    L.Text = text
+    L.TextColor3 = GRAY
+    L.TextSize = 12
+    L.Font = Enum.Font.Gotham
+    L.TextXAlignment = Enum.TextXAlignment.Left
+    L.Parent = page
+    return L
+end
+
+local function Button(page, text, callback)
+    local B = Instance.new("TextButton")
+    B.Size = UDim2.new(1, -8, 0, 38)
+    B.BackgroundColor3 = ROW
+    B.Text = text
+    B.TextColor3 = WHITE
+    B.TextSize = 13
+    B.Font = Enum.Font.GothamBold
+    B.Parent = page
+    Round(B, 8)
+    B.MouseEnter:Connect(function() Tween(B, {BackgroundColor3 = Color3.fromRGB(44, 44, 52)}) end)
+    B.MouseLeave:Connect(function() Tween(B, {BackgroundColor3 = ROW}) end)
+    B.MouseButton1Click:Connect(function()
+        local ok, err = pcall(callback)
+        if not ok then Notify("Lỗi: " .. tostring(err), 4) end
+    end)
+    return B
+end
+
+local function Toggle(page, text, default, callback)
+    local state = default or false
+
+    local Row = Instance.new("TextButton")
+    Row.Size = UDim2.new(1, -8, 0, 38)
+    Row.BackgroundColor3 = ROW
+    Row.Text = ""
+    Row.AutoButtonColor = false
+    Row.Parent = page
+    Round(Row, 8)
+
+    local Lbl = Instance.new("TextLabel")
+    Lbl.Size = UDim2.new(1, -70, 1, 0)
+    Lbl.Position = UDim2.fromOffset(12, 0)
+    Lbl.BackgroundTransparency = 1
+    Lbl.Text = text
+    Lbl.TextColor3 = WHITE
+    Lbl.TextSize = 13
+    Lbl.Font = Enum.Font.GothamBold
+    Lbl.TextXAlignment = Enum.TextXAlignment.Left
+    Lbl.Parent = Row
+
+    local Track = Instance.new("Frame")
+    Track.Size = UDim2.fromOffset(42, 22)
+    Track.Position = UDim2.new(1, -54, 0.5, -11)
+    Track.BackgroundColor3 = Color3.fromRGB(60, 60, 68)
+    Track.Parent = Row
+    Round(Track, 11)
+
+    local Knob = Instance.new("Frame")
+    Knob.Size = UDim2.fromOffset(16, 16)
+    Knob.Position = UDim2.fromOffset(3, 3)
+    Knob.BackgroundColor3 = WHITE
+    Knob.Parent = Track
+    Round(Knob, 8)
+
+    local function refresh()
+        Tween(Track, {BackgroundColor3 = state and ACCENT or Color3.fromRGB(60, 60, 68)})
+        Tween(Knob, {Position = state and UDim2.fromOffset(23, 3) or UDim2.fromOffset(3, 3)})
+    end
+    refresh()
+
+    Row.MouseButton1Click:Connect(function()
+        state = not state
+        refresh()
+        local ok, err = pcall(callback, state)
+        if not ok then Notify("Lỗi: " .. tostring(err), 4) end
+    end)
+end
+
+local function Slider(page, text, min, max, default, callback)
+    local value = default
+
+    local Row = Instance.new("Frame")
+    Row.Size = UDim2.new(1, -8, 0, 52)
+    Row.BackgroundColor3 = ROW
+    Row.Parent = page
+    Round(Row, 8)
+
+    local Lbl = Instance.new("TextLabel")
+    Lbl.Size = UDim2.new(1, -70, 0, 24)
+    Lbl.Position = UDim2.fromOffset(12, 2)
+    Lbl.BackgroundTransparency = 1
+    Lbl.Text = text
+    Lbl.TextColor3 = WHITE
+    Lbl.TextSize = 13
+    Lbl.Font = Enum.Font.GothamBold
+    Lbl.TextXAlignment = Enum.TextXAlignment.Left
+    Lbl.Parent = Row
+
+    local Val = Instance.new("TextLabel")
+    Val.Size = UDim2.fromOffset(50, 24)
+    Val.Position = UDim2.new(1, -62, 0, 2)
+    Val.BackgroundTransparency = 1
+    Val.TextColor3 = ACCENT
+    Val.TextSize = 12
+    Val.Font = Enum.Font.GothamBold
+    Val.TextXAlignment = Enum.TextXAlignment.Right
+    Val.Parent = Row
+
+    local Bar = Instance.new("Frame")
+    Bar.Size = UDim2.new(1, -24, 0, 6)
+    Bar.Position = UDim2.fromOffset(12, 36)
+    Bar.BackgroundColor3 = Color3.fromRGB(60, 60, 68)
+    Bar.Parent = Row
+    Round(Bar, 3)
+
+    local Fill = Instance.new("Frame")
+    Fill.BackgroundColor3 = ACCENT
+    Fill.Parent = Bar
+    Round(Fill, 3)
+
+    local function set(v, fire)
+        value = math.clamp(math.floor(v + 0.5), min, max)
+        Fill.Size = UDim2.new((value - min) / (max - min), 0, 1, 0)
+        Val.Text = tostring(value)
+        if fire then
+            local ok, err = pcall(callback, value)
+            if not ok then Notify("Lỗi: " .. tostring(err), 4) end
+        end
+    end
+    set(default, false)
+
+    local dragging = false
+    local function update(input)
+        local rel = math.clamp((input.Position.X - Bar.AbsolutePosition.X) / Bar.AbsoluteSize.X, 0, 1)
+        set(min + (max - min) * rel, true)
+    end
+
+    Bar.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+            or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            update(input)
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then dragging = false end
+            end)
+        end
+    end)
+    UIS.InputChanged:Connect(function(input)
+        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement
+            or input.UserInputType == Enum.UserInputType.Touch) then
+            update(input)
+        end
+    end)
+end
+
+--================ TAB: THÔNG TIN =================
+local Info = NewTab("Thông tin")
+
+local function GetData(name)
+    local data = Player:FindFirstChild("Data")
+    local v = data and data:FindFirstChild(name)
+    return v and v.Value
+end
+
+Section(Info, "Nhân vật")
+local NameLbl   = Label(Info, "Tên: " .. Player.Name)
+local LevelLbl  = Label(Info, "Level: ...")
+local BeliLbl   = Label(Info, "Beli: ...")
+local FragLbl   = Label(Info, "Fragments: ...")
+local HealthLbl = Label(Info, "Máu: ...")
+local PosLbl    = Label(Info, "Vị trí: ...")
+
+Section(Info, "Phiên chơi")
+local TimeLbl    = Label(Info, "Thời gian chơi: 00:00:00")
+local PlayersLbl = Label(Info, "Người chơi: ...")
+
+local startTime = os.clock()
+task.spawn(function()
+    while GUI.Parent do
+        LevelLbl.Text = "Level: " .. tostring(GetData("Level") or "N/A")
+        BeliLbl.Text  = "Beli: " .. tostring(GetData("Beli") or "N/A")
+        FragLbl.Text  = "Fragments: " .. tostring(GetData("Fragments") or "N/A")
+
+        local char = Player.Character
+        local hum = char and char:FindFirstChildOfClass("Humanoid")
+        if hum then
+            HealthLbl.Text = string.format("Máu: %d / %d", hum.Health, hum.MaxHealth)
+            local p = char:GetPivot().Position
+            PosLbl.Text = string.format("Vị trí: %d, %d, %d", p.X, p.Y, p.Z)
+        end
+
+        local t = math.floor(os.clock() - startTime)
+        TimeLbl.Text = string.format("Thời gian chơi: %02d:%02d:%02d", t // 3600, (t % 3600) // 60, t % 60)
+        PlayersLbl.Text = ("Người chơi: %d / %d"):format(#Players:GetPlayers(), Players.MaxPlayers)
+        task.wait(1)
+    end
+end)
+
+Button(Info, "COPY TỌA ĐỘ HIỆN TẠI", function()
+    local char = Player.Character
+    if char and setclipboard then
+        local p = char:GetPivot().Position
+        setclipboard(string.format("%d, %d, %d", p.X, p.Y, p.Z))
+        Notify("Đã copy tọa độ")
+    else
+        Notify("Executor không hỗ trợ setclipboard")
+    end
+end)
+
+--================ TAB: TIỆN ÍCH =================
+local Util = NewTab("Tiện ích")
+
+Section(Util, "Hiệu năng")
+local FpsLbl = Label(Util, "FPS: ... | Ping: ...")
+do
+    local frames, last = 0, os.clock()
+    RunService.RenderStepped:Connect(function()
+        frames += 1
+        if os.clock() - last >= 1 then
+            local ping = "N/A"
+            pcall(function()
+                ping = math.floor(StatsService.Network.ServerStatsItem["Data Ping"]:GetValue()) .. "ms"
+            end)
+            FpsLbl.Text = ("FPS: %d | Ping: %s"):format(frames, ping)
+            frames, last = 0, os.clock()
+        end
+    end)
+end
+
+local afkConn
+Toggle(Util, "Chống AFK", false, function(on)
+    if on then
+        afkConn = Player.Idled:Connect(function()
+            VirtualUser:CaptureController()
+            VirtualUser:ClickButton2(Vector2.new())
+        end)
+    elseif afkConn then
+        afkConn:Disconnect()
+        afkConn = nil
+    end
+end)
+
+Toggle(Util, "Giảm đồ họa (tăng FPS)", false, function(on)
+    Lighting.GlobalShadows = not on
+    pcall(function()
+        settings().Rendering.QualityLevel = on and Enum.QualityLevel.Level01 or Enum.QualityLevel.Automatic
+    end)
+end)
+
+--================ TAB: HÌNH ẢNH =================
+local Visual = NewTab("Hình ảnh")
+
+local origFogEnd = Lighting.FogEnd
+local origBright = Lighting.Brightness
+
+Section(Visual, "Camera & ánh sáng")
+Slider(Visual, "Góc nhìn (FOV)", 40, 120, math.floor(Camera.FieldOfView), function(v)
+    Camera.FieldOfView = v
+end)
+
+Slider(Visual, "Độ sáng", 0, 5, math.floor(origBright), function(v)
+    Lighting.Brightness = v
+end)
+
+Toggle(Visual, "Tắt sương mù", false, function(on)
+    Lighting.FogEnd = on and 1e6 or origFogEnd
+    local atm = Lighting:FindFirstChildOfClass("Atmosphere")
+    if atm then atm.Density = on and 0 or 0.3 end
+end)
+
+Button(Visual, "ĐẶT LẠI MẶC ĐỊNH", function()
+    Camera.FieldOfView = 70
+    Lighting.Brightness = origBright
+    Lighting.FogEnd = origFogEnd
+    Notify("Đã đặt lại hiển thị")
+end)
+
+--================ TAB: SERVER =================
+local Server = NewTab("Server")
+
+Section(Server, "Điều khiển server")
+Button(Server, "VÀO LẠI SERVER (REJOIN)", function()
+    TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId, Player)
+end)
+
+Button(Server, "ĐỔI SERVER KHÁC (SERVER HOP)", function()
+    Notify("Đang tìm server...")
+    local url = ("https://games.roblox.com/v1/games/%d/servers/Public?sortOrder=Asc&limit=100"):format(game.PlaceId)
+    local data = HttpService:JSONDecode(game:HttpGet(url))
+    for _, s in ipairs(data.data or {}) do
+        if s.playing < s.maxPlayers and s.id ~= game.JobId then
+            TeleportService:TeleportToPlaceInstance(game.PlaceId, s.id, Player)
+            return
+        end
+    end
+    Notify("Không tìm thấy server phù hợp")
+end)
+
+Button(Server, "COPY JOB ID", function()
+    if setclipboard then
+        setclipboard(game.JobId)
+        Notify("Đã copy Job ID")
+    else
+        Notify("Executor không hỗ trợ setclipboard")
+    end
+end)
+
+Label(Server, "PlaceId: " .. game.PlaceId)
+
+--================ TAB: CÀI ĐẶT =================
+local Settings = NewTab("Cài đặt")
+
+Section(Settings, "Về TRUYS HUB")
+Button(Settings, "COPY LINK YOUTUBE", function()
+    if setclipboard then
+        setclipboard(YOUTUBE)
+        Notify("Đã copy: " .. YOUTUBE)
+    else
+        Notify(YOUTUBE, 6)
+    end
+end)
+
+Label(Settings, "Phím ẩn/hiện menu: RightControl")
+
+Button(Settings, "ĐÓNG HUB", function()
+    GUI:Destroy()
+end)
+
+SelectTab("Thông tin")
+
+--================ NÚT TRÒN ẨN/HIỆN =================
+local Floating = Instance.new("ImageButton")
+Floating.Size = UDim2.fromOffset(46, 46)
+Floating.Position = UDim2.fromOffset(20, 120)
+Floating.BackgroundColor3 = SIDE
+Floating.Image = ICON_ID
+Floating.Parent = GUI
+Round(Floating, 23)
+Stroke(Floating, ACCENT, 2)
+
+Floating.MouseButton1Click:Connect(function()
+    Main.Visible = not Main.Visible
+end)
+
+--================ ĐIỀU KHIỂN CỬA SỔ =================
+local minimized = false
+Minimize.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    Sidebar.Visible = not minimized
+    for n, p in pairs(Pages) do
+        p.Visible = (not minimized) and TabButtons[n].BackgroundColor3 == ACCENT
+    end
+    Tween(Main, {Size = minimized and MINI or FULL}, 0.2)
+    Minimize.Text = minimized and "+" or "-"
+end)
+
+Close.MouseButton1Click:Connect(function() GUI:Destroy() end)
+
+UIS.InputBegan:Connect(function(input, processed)
+    if not processed and input.KeyCode == Enum.KeyCode.RightControl then
+        Main.Visible = not Main.Visible
+    end
+end)
+
+-- Kéo cửa sổ
+do
+    local dragging, dragInput, dragStart, startPos
+    Header.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+            or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = Main.Position
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then dragging = false end
+            end)
+        end
+    end)
+    Header.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement
+            or input.UserInputType == Enum.UserInputType.Touch then
+            dragInput = input
+        end
+    end)
+    UIS.InputChanged:Connect(function(input)
+        if dragging and input == dragInput then
+            local d = input.Position - dragStart
+            Main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X,
+                                      startPos.Y.Scale, startPos.Y.Offset + d.Y)
+        end
+    end)
+end
+
+Notify("TRUYS HUB V1.1 đã sẵn sàng", 3)
