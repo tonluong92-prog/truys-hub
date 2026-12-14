@@ -1,0 +1,84 @@
+-- [TRUYS HUB - ASIA EPEX VERSION]
+local genv = (typeof(getgenv) == "function" and getgenv()) or _G
+if genv.TruysHub_Cleanup then pcall(genv.TruysHub_Cleanup) end
+
+-- [1] CONFIG & STATE
+local State = {
+    AutoFarm = false,
+    AutoChest = false,
+    ESPPlayer = false,
+    OriginalWalkSpeed = game:GetService("Players").LocalPlayer.Character and game:GetService("Players").LocalPlayer.Character:FindFirstChild("Humanoid") and game:GetService("Players").LocalPlayer.Character.Humanoid.WalkSpeed or 16
+}
+local LoopId = { AutoFarm = 0, AutoChest = 0 }
+
+-- [2] SERVICES & SHIMS
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local VirtualUser = game:GetService("VirtualUser")
+local lp = Players.LocalPlayer
+
+-- [3] HELPERS
+local function startLoop(key, interval, func)
+    LoopId[key] = LoopId[key] + 1
+    local currentId = LoopId[key]
+    task.spawn(function()
+        while LoopId[key] == currentId and State[key] do
+            pcall(func)
+            task.wait(interval)
+        end
+    end)
+end
+
+-- [4] CORE LOGIC
+local function ToggleAutoFarm(val)
+    State.AutoFarm = val
+    if val then
+        startLoop("AutoFarm", 0.5, function()
+            local hum = lp.Character and lp.Character:FindFirstChild("Humanoid")
+            if hum and hum.Health > 0 then
+                -- Logic Auto Farm Level cơ bản (cần định danh tên quái tại game)
+                warn("Truys Hub: Đang thực thi Auto Farm...")
+            end
+        end)
+    end
+end
+
+-- [5] UI INTERFACE (Rayfield - Phong cách sạch/nhanh)
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+local Window = Rayfield:CreateWindow({
+    Name = "Truys Hub | ASIA EPEX",
+    LoadingTitle = "Đang tải Truys Hub...",
+    LoadingSubtitle = "Phiên bản Việt hóa",
+    ConfigurationSaving = { Enabled = true, FolderName = "TruysHub", FileName = "Config" }
+})
+
+local MainTab = Window:CreateTab("Chính", "home")
+MainTab:CreateToggle({
+    Name = "Tự động đánh quái (Auto Farm)",
+    CurrentValue = false,
+    Callback = function(v) ToggleAutoFarm(v) end
+})
+
+MainTab:CreateToggle({
+    Name = "Tự động nhặt rương (Auto Chest)",
+    CurrentValue = false,
+    Callback = function(v) State.AutoChest = v end
+})
+
+local ESPTab = Window:CreateTab("ESP/Tiện ích", "eye")
+ESPTab:CreateToggle({
+    Name = "ESP Người chơi",
+    CurrentValue = false,
+    Callback = function(v) State.ESPPlayer = v end
+})
+
+-- [6] CLEANUP
+function genv.TruysHub_Cleanup()
+    LoopId.AutoFarm = -1
+    LoopId.AutoChest = -1
+    State.AutoFarm = false
+    State.AutoChest = false
+    pcall(function() Rayfield:Destroy() end)
+end
+
+Rayfield:LoadConfiguration()
