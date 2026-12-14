@@ -1,0 +1,34 @@
+-- TRUYS-HUB [BANANA-STYLE UPGRADE]
+-- Cấu trúc: 6 Module chuẩn chuyên nghiệp
+
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+local Window = Rayfield:CreateWindow({Name = "Truys-Hub [Banana Style]", LoadingTitle = "Loading Truys-Hub...", Icon = "rbxassetid://121616199388250"})
+
+-- Tạo các Tab theo style Banana Hub
+local Tabs = {
+    Main = Window:CreateTab("Main", "home"), -- NV, Auto Stats
+    Farm = Window:CreateTab("Farming", "sword"), -- Auto Farm, Mastery
+    Combat = Window:CreateTab("Combat", "target"), -- Aura, Skill, Auto Parry
+    Player = Window:CreateTab("Player", "user"), -- WalkSpeed, ESP
+    Teleport = Window:CreateTab("Teleport", "map"), -- Islands, NPCs
+    Misc = Window:CreateTab("Misc", "settings") -- Server Hop, Codes
+}
+
+-- [CHỨC NĂNG CỐT LÕI]
+-- 1. Main Tab: Auto Nhiệm vụ (Level 3000)
+Tabs.Main:CreateToggle({Name = "Auto Nhiệm vụ ẩn (Lv 3000)", Callback = function(val)
+    -- Thêm logic remote tại đây
+end})
+
+-- 2. Farming Tab: Auto Farm
+Tabs.Farm:CreateToggle({Name = "Auto Farm Quái", Callback = function(val)
+    -- Thêm logic farm
+end})
+
+-- 3. Teleport Tab: Server Hop chuyên dụng
+Tabs.Teleport:CreateButton({Name = "Nhảy Server [Rip Indra/Dough King]", Callback = function()
+    -- Logic Hop chuyên sâu
+end})
+
+-- [CONFIG SAVE - QUAN TRỌNG ĐỂ GIỐNG BANANA HUB]
+Rayfield:LoadConfiguration()
