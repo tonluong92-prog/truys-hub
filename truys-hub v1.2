@@ -1,0 +1,499 @@
+--==================================================
+--                 TRUYS HUB V1.2
+--             BANANA HUB STYLE (FULL MENU)
+--==================================================
+
+local Players         = game:GetService("Players")
+local UIS             = game:GetService("UserInputService")
+local TweenService    = game:GetService("TweenService")
+local RunService      = game:GetService("RunService")
+local Lighting        = game:GetService("Lighting")
+local HttpService     = game:GetService("HttpService")
+local TeleportService = game:GetService("TeleportService")
+local VirtualUser     = game:GetService("VirtualUser")
+local StatsService    = game:GetService("Stats")
+
+local Player    = Players.LocalPlayer
+local PlayerGui = Player:WaitForChild("PlayerGui")
+local Camera    = workspace.CurrentCamera
+
+local ICON_ID = "rbxassetid://85967163145401"
+local YOUTUBE = "https://www.youtube.com/@sucothi11"
+
+--================ CẤU HÌNH (LƯU / TẢI) =================
+local FILE = "TRUYS_HUB_V12.json"
+local Config = {}
+
+pcall(function()
+    if isfile and isfile(FILE) then
+        Config = HttpService:JSONDecode(readfile(FILE))
+    end
+end)
+
+local function Save()
+    pcall(function()
+        if writefile then
+            writefile(FILE, HttpService:JSONEncode(Config))
+        end
+    end)
+end
+
+--================ MÀU SẮC =================
+local Themes = {
+    ["Vàng"]      = Color3.fromRGB(255, 204, 0),
+    ["Đỏ"]        = Color3.fromRGB(220, 25, 35),
+    ["Xanh dương"] = Color3.fromRGB(50, 150, 255),
+    ["Xanh lá"]   = Color3.fromRGB(70, 210, 100),
+    ["Tím"]       = Color3.fromRGB(165, 90, 255),
+    ["Hồng"]      = Color3.fromRGB(255, 105, 180),
+}
+
+local ACCENT = Themes[Config.theme or "Vàng"] or Themes["Vàng"]
+local BG    = Color3.fromRGB(18, 18, 22)
+local SIDE  = Color3.fromRGB(24, 24, 29)
+local ROW   = Color3.fromRGB(32, 32, 38)
+local OFF   = Color3.fromRGB(60, 60, 68)
+local WHITE = Color3.fromRGB(255, 255, 255)
+local GRAY  = Color3.fromRGB(150, 150, 160)
+
+local Themed, Refreshers = {}, {}
+
+local function Theme(obj, prop)
+    table.insert(Themed, {obj, prop})
+    obj[prop] = ACCENT
+end
+
+local function SetAccent(color)
+    ACCENT = color
+    for _, t in ipairs(Themed) do
+        if t[1] and t[1].Parent then t[1][t[2]] = ACCENT end
+    end
+    for _, f in ipairs(Refreshers) do pcall(f) end
+end
+
+--================ GUI GỐC =================
+local function GetParent()
+    local ok, ui = pcall(function() return gethui and gethui() end)
+    return (ok and ui) or PlayerGui
+end
+
+for _, p in ipairs({PlayerGui, GetParent()}) do
+    local old = p:FindFirstChild("TRUYS_HUB_V1")
+    if old then old:Destroy() end
+end
+
+local GUI = Instance.new("ScreenGui")
+GUI.Name = "TRUYS_HUB_V1"
+GUI.ResetOnSpawn = false
+GUI.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+GUI.Parent = GetParent()
+
+local function Corner(obj, r)
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, r)
+    c.Parent = obj
+    return c
+end
+
+local function Stroke(obj, thick)
+    local s = Instance.new("UIStroke")
+    s.Thickness = thick
+    s.Parent = obj
+    Theme(s, "Color")
+    return s
+end
+
+local function Tween(obj, props, t)
+    TweenService:Create(obj, TweenInfo.new(t or 0.15, Enum.EasingStyle.Quad), props):Play()
+end
+
+--================ THÔNG BÁO =================
+local NotifyHolder = Instance.new("Frame")
+NotifyHolder.Size = UDim2.new(0, 250, 1, -20)
+NotifyHolder.Position = UDim2.new(1, -260, 0, 10)
+NotifyHolder.BackgroundTransparency = 1
+NotifyHolder.Parent = GUI
+
+local NLayout = Instance.new("UIListLayout")
+NLayout.Padding = UDim.new(0, 6)
+NLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
+NLayout.Parent = NotifyHolder
+
+local function Notify(text, duration)
+    local F = Instance.new("TextLabel")
+    F.Size = UDim2.new(1, 0, 0, 36)
+    F.BackgroundColor3 = SIDE
+    F.Text = text
+    F.TextColor3 = WHITE
+    F.TextSize = 12
+    F.Font = Enum.Font.GothamBold
+    F.TextWrapped = true
+    F.Parent = NotifyHolder
+    Corner(F, 8)
+    Stroke(F, 1)
+    task.delay(duration or 3, function()
+        Tween(F, {TextTransparency = 1, BackgroundTransparency = 1}, 0.3)
+        task.wait(0.3)
+        F:Destroy()
+    end)
+end
+
+--================ CỬA SỔ CHÍNH =================
+local FULL = UDim2.fromOffset(600, 380)
+local MINI = UDim2.fromOffset(600, 42)
+
+local Main = Instance.new("Frame")
+Main.Size = FULL
+Main.Position = UDim2.new(0.5, -300, 0.5, -190)
+Main.BackgroundColor3 = BG
+Main.BorderSizePixel = 0
+Main.ClipsDescendants = true
+Main.Parent = GUI
+Corner(Main, 10)
+Stroke(Main, 1.5)
+
+local Header = Instance.new("Frame")
+Header.Size = UDim2.new(1, 0, 0, 42)
+Header.BackgroundColor3 = SIDE
+Header.BorderSizePixel = 0
+Header.Parent = Main
+
+local Icon = Instance.new("ImageLabel")
+Icon.Size = UDim2.fromOffset(28, 28)
+Icon.Position = UDim2.fromOffset(10, 7)
+Icon.BackgroundTransparency = 1
+Icon.Image = ICON_ID
+Icon.Parent = Header
+Corner(Icon, 6)
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(0, 260, 1, 0)
+Title.Position = UDim2.fromOffset(46, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "TRUYS HUB  |  Blox Fruits"
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 14
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = Header
+Theme(Title, "TextColor3")
+
+local Version = Instance.new("TextLabel")
+Version.Size = UDim2.fromOffset(50, 42)
+Version.Position = UDim2.new(1, -120, 0, 0)
+Version.BackgroundTransparency = 1
+Version.Text = "V1.2"
+Version.TextColor3 = GRAY
+Version.Font = Enum.Font.Gotham
+Version.TextSize = 12
+Version.Parent = Header
+
+local function HeaderButton(text, x, color)
+    local B = Instance.new("TextButton")
+    B.Size = UDim2.fromOffset(28, 26)
+    B.Position = UDim2.new(1, x, 0, 8)
+    B.BackgroundColor3 = color
+    B.Text = text
+    B.TextColor3 = WHITE
+    B.TextSize = 16
+    B.Font = Enum.Font.GothamBold
+    B.Parent = Header
+    Corner(B, 6)
+    return B
+end
+
+local Close    = HeaderButton("X", -38, Color3.fromRGB(180, 40, 40))
+local Minimize = HeaderButton("-", -72, ROW)
+
+--================ SIDEBAR / TAB =================
+local Sidebar = Instance.new("Frame")
+Sidebar.Size = UDim2.new(0, 140, 1, -42)
+Sidebar.Position = UDim2.fromOffset(0, 42)
+Sidebar.BackgroundColor3 = SIDE
+Sidebar.BorderSizePixel = 0
+Sidebar.Parent = Main
+
+local SideLayout = Instance.new("UIListLayout")
+SideLayout.Padding = UDim.new(0, 4)
+SideLayout.Parent = Sidebar
+
+local SidePad = Instance.new("UIPadding")
+SidePad.PaddingTop = UDim.new(0, 8)
+SidePad.PaddingLeft = UDim.new(0, 8)
+SidePad.PaddingRight = UDim.new(0, 8)
+SidePad.Parent = Sidebar
+
+local Pages, TabButtons = {}, {}
+local CurrentTab = nil
+
+local function SelectTab(name)
+    CurrentTab = name
+    for n, page in pairs(Pages) do
+        local active = (n == name)
+        page.Visible = active
+        local b = TabButtons[n]
+        Tween(b, {BackgroundColor3 = active and ACCENT or SIDE})
+        b.TextColor3 = active and BG or WHITE
+    end
+end
+table.insert(Refreshers, function() if CurrentTab then SelectTab(CurrentTab) end end)
+
+local function NewTab(name)
+    local Btn = Instance.new("TextButton")
+    Btn.Size = UDim2.new(1, 0, 0, 32)
+    Btn.BackgroundColor3 = SIDE
+    Btn.Text = name
+    Btn.TextColor3 = WHITE
+    Btn.TextSize = 12
+    Btn.Font = Enum.Font.GothamBold
+    Btn.Parent = Sidebar
+    Corner(Btn, 7)
+    TabButtons[name] = Btn
+
+    local Page = Instance.new("ScrollingFrame")
+    Page.Size = UDim2.new(1, -160, 1, -58)
+    Page.Position = UDim2.fromOffset(150, 50)
+    Page.BackgroundTransparency = 1
+    Page.BorderSizePixel = 0
+    Page.ScrollBarThickness = 3
+    Page.CanvasSize = UDim2.new()
+    Page.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    Page.Visible = false
+    Page.Parent = Main
+    Theme(Page, "ScrollBarImageColor3")
+    Pages[name] = Page
+
+    local L = Instance.new("UIListLayout")
+    L.Padding = UDim.new(0, 7)
+    L.SortOrder = Enum.SortOrder.LayoutOrder
+    L.Parent = Page
+
+    Btn.MouseButton1Click:Connect(function() SelectTab(name) end)
+    return Page
+end
+
+--================ THÀNH PHẦN UI =================
+local function Label(page, text, accent)
+    local l = Instance.new("TextLabel")
+    l.Size = UDim2.new(1, -8, 0, 22)
+    l.BackgroundTransparency = 1
+    l.Text = text
+    l.TextSize = 12
+    l.Font = accent and Enum.Font.GothamBold or Enum.Font.Gotham
+    l.TextXAlignment = Enum.TextXAlignment.Left
+    l.Parent = page
+    if accent then Theme(l, "TextColor3") else l.TextColor3 = GRAY end
+    return l
+end
+
+local function Section(page, text)
+    return Label(page, string.upper(text), true)
+end
+
+local function Button(page, text, callback)
+    local B = Instance.new("TextButton")
+    B.Size = UDim2.new(1, -8, 0, 36)
+    B.BackgroundColor3 = ROW
+    B.Text = text
+    B.TextColor3 = WHITE
+    B.TextSize = 13
+    B.Font = Enum.Font.GothamBold
+    B.Parent = page
+    Corner(B, 8)
+    B.MouseEnter:Connect(function() Tween(B, {BackgroundColor3 = Color3.fromRGB(44, 44, 52)}) end)
+    B.MouseLeave:Connect(function() Tween(B, {BackgroundColor3 = ROW}) end)
+    B.MouseButton1Click:Connect(function()
+        local ok, err = pcall(callback)
+        if not ok then Notify("Lỗi: " .. tostring(err), 4) end
+    end)
+    return B
+end
+
+local function Toggle(page, text, key, callback)
+    local state = Config[key] == true
+
+    local Row = Instance.new("TextButton")
+    Row.Size = UDim2.new(1, -8, 0, 36)
+    Row.BackgroundColor3 = ROW
+    Row.Text = ""
+    Row.AutoButtonColor = false
+    Row.Parent = page
+    Corner(Row, 8)
+
+    local Lbl = Instance.new("TextLabel")
+    Lbl.Size = UDim2.new(1, -70, 1, 0)
+    Lbl.Position = UDim2.fromOffset(12, 0)
+    Lbl.BackgroundTransparency = 1
+    Lbl.Text = text
+    Lbl.TextColor3 = WHITE
+    Lbl.TextSize = 13
+    Lbl.Font = Enum.Font.GothamBold
+    Lbl.TextXAlignment = Enum.TextXAlignment.Left
+    Lbl.Parent = Row
+
+    local Track = Instance.new("Frame")
+    Track.Size = UDim2.fromOffset(42, 22)
+    Track.Position = UDim2.new(1, -54, 0.5, -11)
+    Track.BackgroundColor3 = OFF
+    Track.Parent = Row
+    Corner(Track, 11)
+
+    local Knob = Instance.new("Frame")
+    Knob.Size = UDim2.fromOffset(16, 16)
+    Knob.Position = UDim2.fromOffset(3, 3)
+    Knob.BackgroundColor3 = WHITE
+    Knob.Parent = Track
+    Corner(Knob, 8)
+
+    local function refresh()
+        Tween(Track, {BackgroundColor3 = state and ACCENT or OFF})
+        Tween(Knob, {Position = state and UDim2.fromOffset(23, 3) or UDim2.fromOffset(3, 3)})
+    end
+    refresh()
+    table.insert(Refreshers, refresh)
+
+    Row.MouseButton1Click:Connect(function()
+        state = not state
+        Config[key] = state
+        Save()
+        refresh()
+        local ok, err = pcall(callback, state)
+        if not ok then Notify("Lỗi: " .. tostring(err), 4) end
+    end)
+
+    if state then task.spawn(function() pcall(callback, true) end) end
+end
+
+local function Slider(page, text, min, max, key, default, callback)
+    local value = Config[key] or default
+
+    local Row = Instance.new("Frame")
+    Row.Size = UDim2.new(1, -8, 0, 52)
+    Row.BackgroundColor3 = ROW
+    Row.Parent = page
+    Corner(Row, 8)
+
+    local Lbl = Instance.new("TextLabel")
+    Lbl.Size = UDim2.new(1, -70, 0, 24)
+    Lbl.Position = UDim2.fromOffset(12, 2)
+    Lbl.BackgroundTransparency = 1
+    Lbl.Text = text
+    Lbl.TextColor3 = WHITE
+    Lbl.TextSize = 13
+    Lbl.Font = Enum.Font.GothamBold
+    Lbl.TextXAlignment = Enum.TextXAlignment.Left
+    Lbl.Parent = Row
+
+    local Val = Instance.new("TextLabel")
+    Val.Size = UDim2.fromOffset(50, 24)
+    Val.Position = UDim2.new(1, -62, 0, 2)
+    Val.BackgroundTransparency = 1
+    Val.TextSize = 12
+    Val.Font = Enum.Font.GothamBold
+    Val.TextXAlignment = Enum.TextXAlignment.Right
+    Val.Parent = Row
+    Theme(Val, "TextColor3")
+
+    local Bar = Instance.new("Frame")
+    Bar.Size = UDim2.new(1, -24, 0, 6)
+    Bar.Position = UDim2.fromOffset(12, 36)
+    Bar.BackgroundColor3 = OFF
+    Bar.Parent = Row
+    Corner(Bar, 3)
+
+    local Fill = Instance.new("Frame")
+    Fill.Parent = Bar
+    Corner(Fill, 3)
+    Theme(Fill, "BackgroundColor3")
+
+    local function set(v, fire)
+        value = math.clamp(math.floor(v + 0.5), min, max)
+        Fill.Size = UDim2.new((value - min) / (max - min), 0, 1, 0)
+        Val.Text = tostring(value)
+        if fire then
+            Config[key] = value
+            local ok, err = pcall(callback, value)
+            if not ok then Notify("Lỗi: " .. tostring(err), 4) end
+        end
+    end
+    set(value, false)
+
+    local dragging = false
+    local function update(input)
+        local rel = math.clamp((input.Position.X - Bar.AbsolutePosition.X) / Bar.AbsoluteSize.X, 0, 1)
+        set(min + (max - min) * rel, true)
+    end
+
+    Bar.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+            or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            update(input)
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    dragging = false
+                    Save()
+                end
+            end)
+        end
+    end)
+    UIS.InputChanged:Connect(function(input)
+        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement
+            or input.UserInputType == Enum.UserInputType.Touch) then
+            update(input)
+        end
+    end)
+
+    if Config[key] then task.spawn(function() pcall(callback, value) end) end
+end
+
+local function Dropdown(page, text, options, key, default, callback)
+    local current = Config[key] or default
+    local open = false
+
+    local Holder = Instance.new("Frame")
+    Holder.Size = UDim2.new(1, -8, 0, 36)
+    Holder.AutomaticSize = Enum.AutomaticSize.Y
+    Holder.BackgroundColor3 = ROW
+    Holder.Parent = page
+    Corner(Holder, 8)
+
+    local HL = Instance.new("UIListLayout")
+    HL.Padding = UDim.new(0, 3)
+    HL.Parent = Holder
+
+    local Head = Instance.new("TextButton")
+    Head.Size = UDim2.new(1, 0, 0, 36)
+    Head.BackgroundTransparency = 1
+    Head.TextColor3 = WHITE
+    Head.TextSize = 13
+    Head.Font = Enum.Font.GothamBold
+    Head.TextXAlignment = Enum.TextXAlignment.Left
+    Head.Parent = Holder
+    local HP = Instance.new("UIPadding")
+    HP.PaddingLeft = UDim.new(0, 12)
+    HP.Parent = Head
+
+    local OptionFrame = Instance.new("Frame")
+    OptionFrame.Size = UDim2.new(1, 0, 0, 0)
+    OptionFrame.AutomaticSize = Enum.AutomaticSize.Y
+    OptionFrame.BackgroundTransparency = 1
+    OptionFrame.Visible = false
+    OptionFrame.Parent = Holder
+    local OL = Instance.new("UIListLayout")
+    OL.Padding = UDim.new(0, 2)
+    OL.Parent = OptionFrame
+
+    local function refresh()
+        Head.Text = text .. ":  " .. tostring(current) .. (open and "  ▲" or "  ▼")
+    end
+    refresh()
+
+    for _, opt in ipairs(options) do
+        local O = Instance.new("TextButton")
+        O.Size = UDim2.new(1, -12, 0, 28)
+        O.BackgroundColor3 = Color3.fromRGB(44, 44, 52)
+        O.Text = opt
+        O.TextColor3 = WHITE
+        O.TextSize = 12
+        O.Font = Enum.Font.G
+        
