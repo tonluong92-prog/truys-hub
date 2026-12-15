@@ -1,0 +1,86 @@
+-- ============================================================================
+-- TRUYS HUB (Banana Hub Style) — BLOX FRUIT UNIVERSAL SCRIPT
+-- Powered by ASIA EPEX | UNC Standard Compliant
+-- ============================================================================
+
+local genv = (typeof(getgenv) == "function" and getgenv()) or _G
+if genv.TruysHub_Cleanup then pcall(genv.TruysHub_Cleanup) end
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local CoreGui = game:GetService("CoreGui")
+local VirtualUser = game:GetService("VirtualUser")
+
+local LocalPlayer = Players.LocalPlayer
+local connections = {}
+local LoopId = 0
+local Settings = {
+    AutoFarmLevel = false, AutoFarmNearest = false, AutoFarmBoss = false, AutoFarmKatakuri = false,
+    BringMob = false, FastAttack = false, AutoBuso = false, AutoKen = false, AntiAFK = true
+}
+
+local function track(conn)
+    table.insert(connections, conn)
+    return conn
+end
+
+local function Cleanup()
+    LoopId = LoopId + 1
+    for _, conn in ipairs(connections) do
+        if typeof(conn) == "RBXScriptConnection" then pcall(function() conn:Disconnect() end) end
+    end
+    table.clear(connections)
+    if genv.TruysHubGui and genv.TruysHubGui.Parent then pcall(function() genv.TruysHubGui:Destroy() end) end
+end
+genv.TruysHub_Cleanup = Cleanup
+
+-- [HELPER FUNCTIONS]
+local function GetCharacter() return LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait() end
+local function GetHumanoid() local char = GetCharacter() return char and char:FindFirstChildOfClass("Humanoid") end
+local function GetRoot() local char = GetCharacter() return char and char:FindFirstChild("HumanoidRootPart") end
+
+-- [ANTI-AFK]
+track(LocalPlayer.Idled:Connect(function()
+    if Settings.AntiAFK then
+        pcall(function()
+            VirtualUser:CaptureController()
+            VirtualUser:ClickButton2(Vector2.new())
+        end)
+    end
+end))
+
+-- [UI CREATION]
+local guiParent = gethui and gethui() or CoreGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "TruysHubGui"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = guiParent
+genv.TruysHubGui = screenGui
+
+local floatBtn = Instance.new("ImageButton")
+floatBtn.Size = UDim2.new(0, 50, 0, 50)
+floatBtn.Position = UDim2.new(0, 50, 0, 200)
+floatBtn.Image = "rbxassetid://121616199388250"
+floatBtn.Parent = screenGui
+
+-- [CORE LOOP LOGIC - SỬA LỖI CÚ PHÁP]
+track(RunService.Heartbeat:Connect(function()
+    pcall(function()
+        local root = GetRoot()
+        local humanoid = GetHumanoid()
+        if not root or not humanoid then return end
+
+        -- Logic Auto Buso Haki
+        if Settings.AutoBuso and not GetCharacter():FindFirstChild("HasBuso") then
+            local rs = game:GetService("ReplicatedStorage")
+            local remote = rs:FindFirstChild("Remotes") and rs.Remotes:FindFirstChild("CommF_")
+            if remote then
+                remote:InvokeServer("Buso")
+            end
+        end
+    end) -- Đã sửa lỗi: Xóa dấu ngoặc thừa tại đây
+end))
+
+print("[ASIA EPEX] Truys Hub khởi động thành công và đã sửa lỗi cú pháp.")
